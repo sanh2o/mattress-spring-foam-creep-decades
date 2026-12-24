@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Mattress Warranty Sagging Trap</title>
+<meta name="description" content="Why do 10-year mattress warranties reject 85% of uncomfortable sagging beds?">
+<meta property="og:title" content="Mattress Warranty Sagging Trap">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #309 · Everyday physics & domestic math · ExecutableStandards · GLOBAL / US / EU</div>
+  <h1>Why do 10-year mattress warranties reject 85% of uncomfortable sagging beds?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Permanent indentation after 8 years (mm) vs. 38 mm warranty bar</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Most warranties measure unloaded sag after 12 hours of recovery — hiding load-bearing foam softening.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Foam & coil fatigue classes</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { sagMm, yearsToThreshold } from './js/model.js';
+renderChrome({ brandMain: "38 mm Sag Clause", brandSub: "Viscoelastic Creep & Warranty Math", repo: "https://github.com/sanh2o/mattress-spring-foam-creep-decades", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const dens=[25,40,50,65,75];
+const rows=data.materials.map((m,i)=>({...m,d:dens[i],s8:sagMm(8,85,dens[i]),y15:yearsToThreshold(15,85,dens[i]),y38:yearsToThreshold(38,85,dens[i])}));
+document.getElementById('thesis').innerHTML = `Standard <strong>1.5-inch (38 mm)</strong> warranty rules measure <em>unloaded</em> height. On 40 kg/m³ memory foam (85 kg sleeper), <strong>15 mm comfort sag hits at ${rows[1].y15.toFixed(1)} years</strong> — while warranty eligibility waits until <strong>${rows[1].y38.toFixed(1)} years</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi warn"><b>${rows[0].s8.toFixed(0)} mm</b><span>8-yr sag (25 kg/m³)</span></div><div class="kpi"><b>15 mm</b><span>Comfort failure bar</span></div><div class="kpi warn"><b>38 mm</b><span>Typical warranty bar</span></div><div class="kpi good"><b>${rows[4].s8.toFixed(0)} mm</b><span>8-yr sag (latex)</span></div>`;
+const W=680, H=215, sx=scale(0, 48, 220, W-65);
+const g = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart' }, document.getElementById('chart'));
+svg('line',{x1:sx(15),x2:sx(15),y1:10,y2:H-18,stroke:COL.ochre,'stroke-dasharray':'4,3','stroke-width':1.5},g);
+svg('line',{x1:sx(38),x2:sx(38),y1:10,y2:H-18,stroke:COL.terra,'stroke-dasharray':'4,3','stroke-width':1.8},g);
+text(g,sx(15),H-4,'15 mm comfort',{'text-anchor':'middle','font-size':9.5,fill:COL.ochre});
+text(g,sx(38),H-4,'38 mm warranty',{'text-anchor':'middle','font-size':9.5,fill:COL.terra});
+rows.forEach((r,i)=>{const y=14+i*35;text(g,212,y+16,r.label,{'text-anchor':'end','font-size':10.5});const b=svg('rect',{x:220,y:y+2,width:sx(r.s8)-220,height:21,rx:3,fill:r.s8>=38?COL.terra:r.s8>=15?COL.ochre:COL.teal},g);text(g,sx(r.s8)+6,y+17,`${r.s8.toFixed(1)} mm`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>15 mm @ ${r.y15.toFixed(1)} yr<br>38 mm @ ${r.y38.toFixed(1)} yr`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Material</th><th class="num">8-yr sag</th><th class="num">Yrs → 15 mm</th><th class="num">Yrs → 38 mm</th><th>Tier</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.label}</td><td class="num">${r.s8.toFixed(1)} mm</td><td class="num">${r.y15.toFixed(1)}</td><td class="num">${r.y38>40?'>40':r.y38.toFixed(1)}</td><td>${r.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>

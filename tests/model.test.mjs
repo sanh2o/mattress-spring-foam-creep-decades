@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sagMm, yearsToThreshold } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('5 mattress materials in dataset', () => assert.equal(data.materials.length, 5));
+test('zero years gives zero sag', () => assert.equal(sagMm(0, 85, 35), 0));
+test('sag increases monotonically with years', () => assert.ok(sagMm(10, 85, 35) > sagMm(5, 85, 35) && sagMm(5, 85, 35) > sagMm(1, 85, 35)));
+test('heavier sleeper increases sag linearly', () => assert.ok(Math.abs(sagMm(5, 100, 40) / sagMm(5, 50, 40) - 2) < 1e-9));
+test('higher density lowers sag', () => assert.ok(sagMm(8, 85, 70) < sagMm(8, 85, 30)));
+test('yearsToThreshold inverts sagMm accurately', () => { const y = yearsToThreshold(20, 85, 35); assert.ok(Math.abs(sagMm(y, 85, 35) - 20) < 1e-6); });
+test('comfort threshold reached far before 38mm warranty bar', () => assert.ok(yearsToThreshold(15, 85, 35) < yearsToThreshold(38, 85, 35) * 0.3));
+test('low density fails comfort in < 3 years', () => assert.ok(yearsToThreshold(15, 85, 25) < 3));
+test('natural latex 75 kg/m3 lasts > 10 yrs before 15mm', () => assert.ok(yearsToThreshold(15, 85, 75) > 10));
+test('38 mm bar equals 1.5 inches', () => assert.equal(data.warranty_mm, 38));
+test('comfort bar strictly below warranty bar', () => assert.ok(data.comfort_mm < data.warranty_mm));
+test('zero threshold gives zero years', () => assert.equal(yearsToThreshold(0, 85, 40), 0));
